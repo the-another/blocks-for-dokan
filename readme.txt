@@ -4,7 +4,7 @@ Tags: dokan, woocommerce, multivendor, blocks, gutenberg
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 8.3
-Stable tag: 1.1.3
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -61,6 +61,12 @@ The Vendor Store Location block can alternatively display an interactive embedde
 
 
 
+
+
+= 1.2.0 - 2026-12-16 =
+* Add: the Vendor Store Website link can report a Google Analytics 4 `outbound_click` event. When the `the_another_blocks_for_dokan_analytics_enabled` filter returns true (default false), the link renders as a tracked GET form so the click is reported before the visitor leaves; with the filter off the output is unchanged
+* Add: `the_another_blocks_for_dokan_outbound_tracking_data` filter to adjust the tracking data sent with the event
+* Performance: the tracking script is enqueued only when the tracked form actually renders
 
 = 1.1.3 - 2026-09-11 =
 * Add: `enableStoreCount` attribute on the Vendor Search block (default `true`) with an "Enable Store Count" toggle in the inspector — turning it off drops the `.tanbfd--store-count` line entirely, leaving the Filter button and Sort-by row as the only chrome. Previously the count was unconditional: clearing "Store Count Label" still printed the bare number, and removing the attribute fell back to the default label
