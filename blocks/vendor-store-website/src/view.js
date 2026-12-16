@@ -20,6 +20,9 @@ const DATA_KEYS = [
 	[ 'linkKind', 'link_kind' ],
 	[ 'sellerId', 'seller_id' ],
 	[ 'sellerName', 'seller_name' ],
+	[ 'auctionId', 'auction_id' ],
+	[ 'auctionTitle', 'auction_title' ],
+	[ 'itemId', 'item_id' ],
 ];
 
 /**

@@ -65,6 +65,10 @@ function tanbfd_render_vendor_store_website_block( array $attributes, string $co
 	$analytics_enabled = (bool) apply_filters( 'the_another_blocks_for_dokan_analytics_enabled', false );
 	$tracked_form      = $analytics_enabled ? tanbfd_vendor_store_website_form_parts( $website, $vendor ) : null;
 
+	if ( null !== $tracked_form ) {
+		tanbfd_vendor_store_website_enqueue_view_script();
+	}
+
 	ob_start();
 	?>
 	<div <?php echo wp_kses_post( $wrapper_attributes ); ?>>
@@ -77,7 +81,7 @@ function tanbfd_render_vendor_store_website_block( array $attributes, string $co
 					<span class="dashicons dashicons-admin-links" aria-hidden="true"></span>
 				<?php endif; ?>
 				<?php if ( null !== $tracked_form ) : ?>
-					<form class="tanbfd--vendor-store-website__form" method="get" action="<?php echo esc_url( $tracked_form['action'] ); ?>" target="_blank" rel="noopener noreferrer"<?php echo $tracked_form['data_attrs']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped when built. ?>>
+					<form class="tanbfd--vendor-store-website__form" method="get" action="<?php echo esc_url( $tracked_form['action'] ); ?>"<?php echo $link_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static safe attributes constructed above. ?><?php echo $tracked_form['data_attrs']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped when built. ?>>
 						<?php echo $tracked_form['hidden_inputs']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped when built. ?>
 						<button type="submit" class="tanbfd--vendor-store-website__link"><?php echo esc_html( $display_url ); ?></button>
 					</form>
@@ -129,14 +133,14 @@ function tanbfd_vendor_store_website_form_parts( string $website, array $vendor 
 
 	$vendor_id = (int) ( $vendor['id'] ?? 0 );
 	$data      = array(
-		'seller_id'   => (string) $vendor_id,
+		'seller_id'   => '',
 		'seller_name' => (string) ( $vendor['store_name'] ?? '' ),
 	);
 
 	/**
 	 * Filters the tracking data attached to the vendor website link.
 	 *
-	 * @param array<string, string> $data      Keys: seller_id, seller_name. Empty values are not rendered.
+	 * @param array<string, string> $data      Keys: seller_id (empty by default; supply a Nexus hashid, never a WordPress user ID), seller_name. Empty values are not rendered.
 	 * @param int                   $vendor_id Dokan vendor (user) ID.
 	 */
 	$data = (array) apply_filters( 'the_another_blocks_for_dokan_outbound_tracking_data', $data, $vendor_id );
@@ -176,4 +180,25 @@ function tanbfd_vendor_store_website_flatten_query( array $pairs, string $prefix
 			$flat[ $name ] = (string) $value;
 		}
 	}
+}
+
+/**
+ * Register and enqueue the outbound tracking view script (only when a tracked form renders).
+ *
+ * @return void
+ */
+function tanbfd_vendor_store_website_enqueue_view_script(): void {
+	$handle = 'tanbfd-vendor-store-website-view';
+	if ( ! wp_script_is( $handle, 'registered' ) ) {
+		$asset_file = THE_ANOTHER_BLOCKS_FOR_DOKAN_PLUGIN_DIR . 'dist/vendor-store-website-view.asset.php';
+		$asset      = file_exists( $asset_file ) ? require $asset_file : array();
+		wp_register_script(
+			$handle,
+			THE_ANOTHER_BLOCKS_FOR_DOKAN_PLUGIN_URL . 'dist/vendor-store-website-view.js',
+			$asset['dependencies'] ?? array(),
+			$asset['version'] ?? THE_ANOTHER_BLOCKS_FOR_DOKAN_VERSION,
+			array( 'in_footer' => true )
+		);
+	}
+	wp_enqueue_script( $handle );
 }

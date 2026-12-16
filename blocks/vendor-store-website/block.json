@@ -8,7 +8,6 @@
 	"icon": "admin-links",
 	"description": "Display the vendor's external website link.",
 	"keywords": [ "dokan", "vendor", "store", "website", "url", "link" ],
-	"viewScript": "file:../../dist/vendor-store-website-view.js",
 	"textdomain": "the-another-blocks-for-dokan",
 	"usesContext": [ "dokan/vendor" ],
 	"supports": {

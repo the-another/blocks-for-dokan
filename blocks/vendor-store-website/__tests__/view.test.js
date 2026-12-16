@@ -49,6 +49,27 @@ describe( 'vendor-store-website outbound tracking', () => {
 		} );
 	} );
 
+	test( 'a product-style form keeps all six identity params', () => {
+		const params = buildOutboundParams(
+			outboundForm( {
+				linkKind: 'lot',
+				sellerId: 'S1',
+				sellerName: 'Purple Wave',
+				auctionId: 'C1',
+				auctionTitle: 'Spring sale',
+				itemId: 'I1',
+			} )
+		);
+		expect( params ).toMatchObject( {
+			link_kind: 'lot',
+			seller_id: 'S1',
+			seller_name: 'Purple Wave',
+			auction_id: 'C1',
+			auction_title: 'Spring sale',
+			item_id: 'I1',
+		} );
+	} );
+
 	test( 'empty seller values are left out', () => {
 		const params = buildOutboundParams(
 			outboundForm( { linkKind: 'seller' } )
