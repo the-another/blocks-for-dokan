@@ -26,6 +26,7 @@ class StoreTemplateTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
+		\The_Another\Plugin\Blocks_For_Dokan\Renderers\Vendor_Renderer::flush_vendor_data();
 
 		// Common stubs needed for Store_Template.
 		Functions\when( '__' )->returnArg();
