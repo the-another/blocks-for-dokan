@@ -4,7 +4,7 @@ Tags: dokan, woocommerce, multivendor, blocks, gutenberg
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 8.3
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,10 @@ The Vendor Store Location block can alternatively display an interactive embedde
 
 
 
+
+
+= 1.2.1 - 2026-12-27 =
+* Performance: vendor data is built once per request instead of once per vendor block
 
 = 1.2.0 - 2026-12-16 =
 * Add: the Vendor Store Website link can report a Google Analytics 4 `outbound_click` event. When the `the_another_blocks_for_dokan_analytics_enabled` filter returns true (default false), the link renders as a tracked GET form so the click is reported before the visitor leaves; with the filter off the output is unchanged
