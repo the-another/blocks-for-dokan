@@ -25,6 +25,7 @@ class StoreWebsiteBlockTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
+		\The_Another\Plugin\Blocks_For_Dokan\Renderers\Vendor_Renderer::flush_vendor_data();
 		Functions\when( 'get_block_wrapper_attributes' )->justReturn( 'class="tanbfd--vendor-store-website"' );
 		Functions\when( 'wp_kses_post' )->returnArg();
 		Functions\when( 'esc_url' )->returnArg();

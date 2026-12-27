@@ -27,6 +27,7 @@ class StoreHeaderBlockTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
+		\The_Another\Plugin\Blocks_For_Dokan\Renderers\Vendor_Renderer::flush_vendor_data();
 	}
 
 	/**

@@ -25,6 +25,7 @@ class VendorRendererTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		Monkey\setUp();
+		Vendor_Renderer::flush_vendor_data();
 
 		// Stub functions that Context_Detector uses.
 		Functions\when( 'get_query_var' )->justReturn( '' );
@@ -52,6 +53,77 @@ class VendorRendererTest extends TestCase {
 		Monkey\tearDown();
 		Mockery::close();
 		parent::tearDown();
+	}
+
+	/**
+	 * Stub a seller whose shop is loaded through dokan()->vendor->get().
+	 *
+	 * @param int $expected_loads How often the vendor may be loaded.
+	 */
+	private function stub_seller( int $expected_loads ): void {
+		$vendor = Mockery::mock();
+		$vendor->shouldReceive( 'get_shop_info' )->andReturn( array() );
+		$vendor->shouldReceive( 'get_shop_name' )->andReturn( 'Test Store' );
+		$vendor->shouldReceive( 'show_email' )->andReturn( false );
+		foreach ( array( 'get_shop_url', 'get_avatar', 'get_banner', 'get_phone', 'get_email', 'get_rating', 'get_social_profiles', 'is_featured' ) as $method ) {
+			$vendor->shouldReceive( $method )->andReturn( '' );
+		}
+		$manager = Mockery::mock();
+		$manager->shouldReceive( 'get' )->times( $expected_loads )->andReturn( $vendor );
+		$dokan         = Mockery::mock();
+		$dokan->vendor = $manager;
+		Functions\when( 'dokan' )->justReturn( $dokan );
+		Functions\when( 'dokan_is_user_seller' )->justReturn( true );
+		Functions\when( 'dokan_get_seller_short_address' )->justReturn( '' );
+		Functions\when( 'dokan_get_store_info' )->justReturn( array() );
+		Functions\when( 'get_user_meta' )->justReturn( '' );
+		Functions\when( 'get_userdata' )->justReturn( false );
+		Functions\when( 'wp_kses_post' )->returnArg();
+		Functions\when( 'apply_filters' )->returnArg( 2 );
+	}
+
+	/**
+	 * A second call for the same vendor reuses the first result.
+	 */
+	public function test_get_vendor_data_loads_a_vendor_once(): void {
+		$this->stub_seller( 1 );
+
+		$first  = Vendor_Renderer::get_vendor_data( 7 );
+		$second = Vendor_Renderer::get_vendor_data( 7 );
+
+		$this->assertSame( 'Test Store', $first['shop_name'] );
+		$this->assertSame( $first, $second );
+	}
+
+	/**
+	 * Different vendors are remembered separately.
+	 */
+	public function test_get_vendor_data_keeps_vendors_apart(): void {
+		$this->stub_seller( 2 );
+
+		$this->assertSame( 7, Vendor_Renderer::get_vendor_data( 7 )['id'] );
+		$this->assertSame( 8, Vendor_Renderer::get_vendor_data( 8 )['id'] );
+		$this->assertSame( 7, Vendor_Renderer::get_vendor_data( 7 )['id'] );
+	}
+
+	/**
+	 * A user change later in the same request is picked up.
+	 */
+	public function test_get_vendor_data_reloads_after_a_user_change(): void {
+		$this->stub_seller( 2 );
+		$hooked = array();
+		Functions\when( 'add_action' )->alias(
+			function ( $hook, $callback ) use ( &$hooked ) {
+				$hooked[ $hook ] = $callback;
+			}
+		);
+
+		Vendor_Renderer::get_vendor_data( 7 );
+		foreach ( array( 'added_user_meta', 'updated_user_meta', 'deleted_user_meta', 'clean_user_cache', 'clean_comment_cache' ) as $hook ) {
+			$this->assertArrayHasKey( $hook, $hooked );
+		}
+		call_user_func( $hooked['updated_user_meta'] );
+		Vendor_Renderer::get_vendor_data( 7 );
 	}
 
 	/**

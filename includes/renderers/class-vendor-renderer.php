@@ -14,12 +14,64 @@ namespace The_Another\Plugin\Blocks_For_Dokan\Renderers;
 class Vendor_Renderer {
 
 	/**
+	 * Vendor data already built in this request, keyed by vendor ID.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private static array $vendor_data = array();
+
+	/**
 	 * Get vendor data for rendering.
+	 *
+	 * Built once per vendor per request: a product page asks for the same vendor
+	 * from several blocks.
 	 *
 	 * @param int $vendor_id Vendor ID.
 	 * @return array<string, mixed>|null Vendor data or null if not found.
 	 */
 	public static function get_vendor_data( int $vendor_id ): ?array {
+		if ( isset( self::$vendor_data[ $vendor_id ] ) ) {
+			return self::$vendor_data[ $vendor_id ];
+		}
+
+		$data = self::build_vendor_data( $vendor_id );
+		if ( null !== $data ) {
+			self::flush_on_change();
+			self::$vendor_data[ $vendor_id ] = $data;
+		}
+
+		return $data;
+	}
+
+	/**
+	 * Forget vendor data built earlier in this request.
+	 *
+	 * @return void
+	 */
+	public static function flush_vendor_data(): void {
+		self::$vendor_data = array();
+	}
+
+	/**
+	 * Flush when a vendor's profile or reviews change later in the request.
+	 *
+	 * WordPress ignores a repeated registration of the same callback.
+	 *
+	 * @return void
+	 */
+	private static function flush_on_change(): void {
+		foreach ( array( 'added_user_meta', 'updated_user_meta', 'deleted_user_meta', 'clean_user_cache', 'clean_comment_cache' ) as $hook ) {
+			add_action( $hook, array( self::class, 'flush_vendor_data' ), 10, 0 );
+		}
+	}
+
+	/**
+	 * Read vendor data from Dokan.
+	 *
+	 * @param int $vendor_id Vendor ID.
+	 * @return array<string, mixed>|null Vendor data or null if not found.
+	 */
+	private static function build_vendor_data( int $vendor_id ): ?array {
 		if ( ! $vendor_id || ! dokan_is_user_seller( $vendor_id ) ) {
 			return null;
 		}
